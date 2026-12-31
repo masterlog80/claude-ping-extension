@@ -74,8 +74,46 @@ This Extension is not directed to children under 13 and does not knowingly colle
 
 Updates to data handling or store requirements will revise the **Last Updated** date above and be reflected in release notes where appropriate.
 
+## International Users
+
+This Extension can be used worldwide. Please note:
+
+- All data processing occurs locally on your device.
+- No data is transferred internationally by the Extension.
+- Your local privacy laws apply to your use of the Extension.
+
+## Technical Implementation
+
+### Chrome Storage API
+- Uses Chrome's `chrome.storage.local` API, which is stored in your browser profile and isolated from websites and other extensions.
+- Stored data is not encrypted by the Extension; it is protected by your operating system account and browser profile.
+
+### Network Communications
+- The Extension only interacts with your configured `https://claude.ai/` chat tab to submit the scheduled `"Continue"` message.
+- No other network requests are made; there is no analytics, telemetry, or developer-operated server.
+
+## Compliance
+
+This Extension is designed to comply with:
+
+- Chrome Web Store privacy requirements
+- General data protection principles
+- Minimal data collection best practices
+
+## Open Source Transparency
+
+This Extension's source code is available for review on GitHub (`https://github.com/masterlog80/claude-ping-extension`), allowing you to:
+
+- Verify our privacy practices
+- Understand exactly what data is used and how
+- Contribute to improvements and security
+
 ## Contact Information
 
 - **Maintainer:** Lorenzo Salvetti
 - **Support Email:** `REPLACE_WITH_SUPPORT_EMAIL`
 - **Issue Tracker:** `https://github.com/masterlog80/claude-ping-extension/issues`
+
+---
+
+**Summary:** Claude Limit Resetter prioritizes your privacy by storing all data locally, collecting no personal information, and interacting only with your configured `claude.ai` chat tab. We do not track, analyze, or share any user data.
