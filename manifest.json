@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Claude Limit Resetter",
   "version": "1.0.0",
-  "description": "Automatically pings Claude every 4h 55m to keep your rate limit window anchored.",
+  "description": "Automatically pings Claude every 5h 05m with a configurable chat URL to keep your rate limit window anchored.",
   "permissions": [
     "alarms",
     "scripting",
