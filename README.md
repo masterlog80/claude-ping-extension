@@ -60,5 +60,7 @@ You can also click **Ping Now** to trigger a manual ping immediately.
 ├── popup.html        # Extension popup UI
 ├── popup.js          # Popup logic & state management
 ├── icons/            # Extension icons
+├── PRIVACY.md        # Privacy file
+├── LICENSE.MD        # License file
 └── README.md         # This file
 ```
