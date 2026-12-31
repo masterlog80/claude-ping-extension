@@ -36,7 +36,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .header-icon {
       width: 36px;
@@ -48,6 +48,11 @@
       justify-content: center;
       font-size: 18px;
       box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .header-icon img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
     }
     .header h1 {
       font-family: 'JetBrains Mono', monospace;
@@ -66,14 +71,14 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
     }
     .status-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .status-row:last-child { margin-bottom: 0; }
     .status-label {
@@ -117,15 +122,15 @@
     /* Countdown */
     .countdown {
       text-align: center;
-      padding: 18px 0;
-      margin-bottom: 14px;
+      padding: 14px 0;
+      margin-bottom: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
     .countdown-time {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 700;
       color: var(--accent);
       letter-spacing: 2px;
@@ -135,17 +140,55 @@
       color: var(--text-dim);
       text-transform: uppercase;
       letter-spacing: 1px;
-      margin-top: 4px;
+      margin-top: 3px;
       font-family: 'JetBrains Mono', monospace;
     }
+
+    /* Target URL Setting */
+    .url-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .url-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .url-btn {
+      background: var(--surface2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .url-btn:hover { border-color: var(--accent); }
+    .url-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      outline: none;
+    }
+    .url-input:focus { border-color: var(--accent); }
 
     /* Interval Setting */
     .setting {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -187,6 +230,7 @@
       transition: all 0.15s ease;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #b8862d);
@@ -211,7 +255,7 @@
 
     /* Log */
     .log-section {
-      margin-top: 14px;
+      margin-top: 12px;
     }
     .log-toggle {
       font-size: 11px;
@@ -226,8 +270,8 @@
     }
     .log-toggle:hover { color: var(--text); }
     .log-entries {
-      margin-top: 8px;
-      max-height: 100px;
+      margin-top: 6px;
+      max-height: 90px;
       overflow-y: auto;
       display: none;
     }
@@ -243,7 +287,7 @@
 
     /* Footer */
     .footer {
-      margin-top: 16px;
+      margin-top: 14px;
       text-align: center;
       font-size: 10px;
       color: var(--text-dim);
@@ -258,7 +302,9 @@
 <body>
   <!-- Header -->
   <div class="header">
-    <div class="header-icon">⟳</div>
+    <div class="header-icon">
+      <img src="icons/icon48.png" alt="Claude Limit Resetter" />
+    </div>
     <div>
       <h1>Claude Limit Resetter</h1>
       <p>Auto-ping to anchor your rate window</p>
@@ -290,11 +336,25 @@
     <div class="countdown-label">until next ping</div>
   </div>
 
+  <!-- Target URL -->
+  <div class="url-card">
+    <div class="url-top">
+      <span class="status-label">Target Chat URL</span>
+      <button type="button" class="url-btn" id="useCurrentTabBtn">Use Current Tab</button>
+    </div>
+    <input
+      type="text"
+      class="url-input"
+      id="targetUrlInput"
+      placeholder="https://claude.ai/chat/..."
+    />
+  </div>
+
   <!-- Interval -->
   <div class="setting">
     <span class="setting-label">Interval</span>
     <div style="display:flex;align-items:center;gap:6px;">
-      <input type="number" class="setting-input" id="intervalInput" min="10" max="600" value="295" />
+      <input type="number" class="setting-input" id="intervalInput" min="1" max="600" value="305" />
       <span style="font-size:11px;color:var(--text-dim);">min</span>
     </div>
   </div>
