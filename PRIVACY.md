@@ -111,7 +111,7 @@ This Extension's source code is available for review on GitHub (`https://github.
 ## Contact Information
 
 - **Maintainer:** Lorenzo Salvetti
-- **Support Email:** `REPLACE_WITH_SUPPORT_EMAIL`
+- **Support Email:** `admin@salvetti.info`
 - **Issue Tracker:** `https://github.com/masterlog80/claude-ping-extension/issues`
 
 ---
