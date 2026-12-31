@@ -110,7 +110,7 @@ This Extension's source code is available for review on GitHub (`https://github.
 
 ## Contact Information
 
-- **Maintainer:** Lorenzo Salvetti
+- **Maintainer:** Admin
 - **Support Email:** `admin@salvetti.info`
 - **Issue Tracker:** `https://github.com/masterlog80/claude-ping-extension/issues`
 
