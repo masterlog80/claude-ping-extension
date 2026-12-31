@@ -8,13 +8,13 @@ const lastPingEl = $("#lastPing");
 const lastResultEl = $("#lastResult");
 const countdownSection = $("#countdownSection");
 const countdownTime = $("#countdownTime");
+const targetUrlInput = $("#targetUrlInput");
+const useCurrentTabBtn = $("#useCurrentTabBtn");
 const intervalInput = $("#intervalInput");
 const btnStart = $("#btnStart");
 const btnPingNow = $("#btnPingNow");
 const logToggle = $("#logToggle");
 const logEntries = $("#logEntries");
-
-let countdownInterval = null;
 
 // ── Init ──────────────────────────────────────────────────────
 
@@ -22,6 +22,10 @@ loadState();
 
 btnStart.addEventListener("click", toggleEnabled);
 btnPingNow.addEventListener("click", pingNow);
+useCurrentTabBtn.addEventListener("click", useCurrentTab);
+targetUrlInput.addEventListener("input", () => {
+  chrome.storage.local.set({ targetUrl: targetUrlInput.value.trim() });
+});
 logToggle.addEventListener("click", () => {
   logEntries.classList.toggle("open");
   logToggle.textContent = logEntries.classList.contains("open")
@@ -43,12 +47,17 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 function loadState() {
   chrome.storage.local.get(
-    ["enabled", "intervalMinutes", "lastPing", "lastStatus", "log"],
+    ["enabled", "intervalMinutes", "targetUrl", "lastPing", "lastStatus", "log"],
     (data) => {
       const enabled = data.enabled ?? false;
-      const interval = data.intervalMinutes ?? 295;
+      const interval = data.intervalMinutes ?? 305;
 
-      intervalInput.value = interval;
+      if (document.activeElement !== targetUrlInput) {
+        targetUrlInput.value = data.targetUrl || "";
+      }
+      if (document.activeElement !== intervalInput) {
+        intervalInput.value = interval;
+      }
       updateStatusUI(enabled, data.lastStatus);
       updateLastPing(data.lastPing);
       updateLastResult(data.lastStatus);
@@ -65,21 +74,37 @@ function loadState() {
   );
 }
 
+function useCurrentTab() {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    const tab = tabs && tabs[0];
+    if (!tab || !tab.url || !tab.url.startsWith("https://claude.ai/")) {
+      addLog("Open a claude.ai chat tab first");
+      return;
+    }
+    targetUrlInput.value = tab.url;
+    chrome.storage.local.set({ targetUrl: tab.url });
+    addLog("Saved current chat URL");
+  });
+}
+
 function toggleEnabled() {
   chrome.storage.local.get(["enabled"], (data) => {
     const wasEnabled = data.enabled ?? false;
 
     if (wasEnabled) {
-      // Stop
       chrome.runtime.sendMessage({ type: "stop" }, () => {
         addLog("Disabled");
         loadState();
       });
     } else {
-      // Start
-      const interval = parseInt(intervalInput.value) || 295;
+      const targetUrl = targetUrlInput.value.trim();
+      if (!targetUrl || !targetUrl.startsWith("https://claude.ai/")) {
+        addLog("Set a valid https://claude.ai/ URL first");
+        return;
+      }
+      const interval = parseInt(intervalInput.value, 10) || 305;
       chrome.runtime.sendMessage(
-        { type: "start", intervalMinutes: interval },
+        { type: "start", intervalMinutes: interval, targetUrl },
         () => {
           addLog(`Enabled — interval: ${interval}m`);
           loadState();
@@ -90,15 +115,20 @@ function toggleEnabled() {
 }
 
 function pingNow() {
+  const targetUrl = targetUrlInput.value.trim();
+  if (!targetUrl || !targetUrl.startsWith("https://claude.ai/")) {
+    addLog("Set a valid https://claude.ai/ URL first");
+    return;
+  }
   btnPingNow.textContent = "Pinging…";
   btnPingNow.disabled = true;
-  chrome.runtime.sendMessage({ type: "ping-now" }, () => {
-    addLog("Manual ping triggered");
+  chrome.runtime.sendMessage({ type: "ping-now", targetUrl }, (res) => {
+    addLog(res && res.ok === false ? `Error: ${res.error}` : "Manual ping triggered");
     setTimeout(() => {
       btnPingNow.textContent = "Ping Now";
       btnPingNow.disabled = false;
       loadState();
-    }, 8000);
+    }, 1500);
   });
 }
 
@@ -112,9 +142,6 @@ function updateStatusUI(enabled, lastStatus) {
   } else if (lastStatus === "pinging...") {
     statusDot.classList.add("dot-active");
     statusLabel.textContent = "Pinging…";
-  } else if (lastStatus === "success") {
-    statusDot.classList.add("dot-active");
-    statusLabel.textContent = "Active";
   } else if (lastStatus?.startsWith("error")) {
     statusDot.classList.add("dot-inactive");
     statusLabel.textContent = "Error";
@@ -140,15 +167,15 @@ function updateLastResult(status) {
   if (!status || status === "installed") {
     lastResultEl.textContent = "—";
     lastResultEl.style.color = "var(--text-dim)";
-  } else if (status === "success") {
-    lastResultEl.textContent = "✓ Sent";
-    lastResultEl.style.color = "var(--green)";
   } else if (status === "pinging...") {
     lastResultEl.textContent = "⟳ Sending…";
     lastResultEl.style.color = "var(--accent)";
-  } else {
+  } else if (status.startsWith("error")) {
     lastResultEl.textContent = status.replace("error: ", "✗ ");
     lastResultEl.style.color = "var(--red)";
+  } else {
+    lastResultEl.textContent = "✓ Sent";
+    lastResultEl.style.color = "var(--green)";
   }
 }
 
@@ -178,7 +205,6 @@ function updateCountdown() {
     }
     countdownSection.style.display = "block";
 
-    // Get actual scheduled alarm time from Chrome
     chrome.alarms.get("claude-ping", (alarm) => {
       if (!alarm) {
         countdownTime.textContent = "--:--:--";
@@ -210,7 +236,6 @@ function addLog(message) {
       time: new Date().toISOString(),
       message,
     });
-    // Keep last 20 entries
     chrome.storage.local.set({ log: log.slice(0, 20) }, () => {
       renderLog(log);
     });
